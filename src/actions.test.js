@@ -48,7 +48,7 @@ describe("contribution plan actions", () => {
 
     it.each([
       ["contribution plan", () => actions.fetchPickerContributionPlans(modulesManager, ["code_Icontains: \"A\""]),
-        "CONTRIBUTIONPLAN_PICKERCONTRIBUTIONPLANS", "contributionPlan", "id,code,name"],
+        "CONTRIBUTIONPLAN_PICKERCONTRIBUTIONPLANS", "contributionPlan", "id,code,name,benefitPlanId,benefitPlan"],
       ["payment plan", () => actions.fetchPickerPaymentPlans(modulesManager, ["code_Icontains: \"A\""]),
         "CONTRIBUTIONPLAN_PICKERPAYMENTPLANS", "paymentPlan", "id,code,name,benefitPlan"],
     ])("asks the %s picker for a short projection without counting", (_label, fetch, type, entity, projection) => {

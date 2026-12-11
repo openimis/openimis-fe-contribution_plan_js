@@ -1,5 +1,4 @@
 import React, { Component, Fragment } from "react";
-import { injectIntl } from "react-intl";
 import {
     withModulesManager,
     formatMessage,
@@ -10,7 +9,8 @@ import {
     coreConfirm,
     journalize,
     PublishedComponent,
-    Contributions
+    Contributions,
+    injectIntl
 } from "@openimis/fe-core";
 import { fetchPaymentPlans, deletePaymentPlan } from "../actions";
 import { bindActionCreators } from "redux";
@@ -46,9 +46,7 @@ class PaymentPlanSearcher extends Component {
         if (prevProps.submittingMutation && !this.props.submittingMutation) {
             this.props.journalize(this.props.mutation);
             this.setState(state => ({ deleted: state.deleted.concat(state.toDelete) }));
-        } else if (prevProps.confirmed !== this.props.confirmed && !!this.props.confirmed && !!this.state.confirmedAction) {
-            this.state.confirmedAction();
-        }
+    }
     }
 
     fetch = params => this.props.fetchPaymentPlans(this.props.modulesManager, params);
@@ -136,7 +134,7 @@ class PaymentPlanSearcher extends Component {
                     <div>
                         <IconButton
                             href={paymentPlanPageLink(paymentPlan)}
-                            onClick={e => e.stopPropagation() && onDoubleClick(paymentPlan)}
+                            onClick={e => e.stopPropagation()}
                             disabled={this.state.deleted.includes(paymentPlan.id) || this.isReplaced(paymentPlan)}>
                             <EditIcon />
                         </IconButton>
@@ -166,7 +164,8 @@ class PaymentPlanSearcher extends Component {
         const { intl, coreConfirm, deletePaymentPlan } = this.props;
         let confirm = () => coreConfirm(
             formatMessageWithValues(intl, "paymentPlan", "deletePaymentPlan.confirm.title", { label: paymentPlan.name }),
-            formatMessageWithValues(intl, "paymentPlan", "deletePaymentPlan.confirm.message", { label: paymentPlan.name })
+            formatMessageWithValues(intl, "paymentPlan", "deletePaymentPlan.confirm.message", { label: paymentPlan.name }),
+          { onConfirm: confirmedAction },
         );
         let confirmedAction = () => {
             deletePaymentPlan(
@@ -180,10 +179,7 @@ class PaymentPlanSearcher extends Component {
             );
             this.setState({ toDelete: paymentPlan.id });
         }
-        this.setState(
-            { confirmedAction },
-            confirm
-        )
+        confirm();
     }
 
     isReplaced = paymentPlan => !!paymentPlan.replacementUuid;
@@ -261,7 +257,6 @@ const mapStateToProps = state => ({
     paymentPlans: state.contributionPlan.paymentPlans,
     paymentPlansPageInfo: state.contributionPlan.paymentPlansPageInfo,
     paymentPlansTotalCount: state.contributionPlan.paymentPlansTotalCount,
-    confirmed: state.core.confirmed,
     submittingMutation: state.contributionPlan.submittingMutation,
     mutation: state.contributionPlan.mutation
 });

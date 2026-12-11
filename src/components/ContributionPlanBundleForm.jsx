@@ -1,7 +1,6 @@
 import React, { Component, Fragment } from "react";
 import { bindActionCreators } from "redux";
 import { connect } from "react-redux";
-import { injectIntl } from "react-intl";
 import _ from "lodash";
 
 import {
@@ -13,6 +12,7 @@ import {
   Helmet,
   decodeId,
   journalize,
+  injectIntl,
 } from "@openimis/fe-core";
 import { MAX_PERIODICITY_VALUE, MIN_PERIODICITY_VALUE } from "../constants";
 import {
@@ -49,8 +49,12 @@ class ContributionPlanBundleForm extends Component {
       this.setState((state, props) => ({
         contributionPlanBundle: props.contributionPlanBundle,
       }));
-      const contributionPlanBundleRouteRef = this.props.modulesManager.getRef('contributionPlan.route.contributionPlanBundle');
-      this.props.history.replace(`/${contributionPlanBundleRouteRef}/${decodeId(this.props.contributionPlanBundle.id)}`);
+      // Only a newly created bundle moves to its edit page (to add contribution plans);
+      // an edited or replaced bundle stays on its own route.
+      if (!this.props.contributionPlanBundleId && !this.props.isReplacing) {
+        const contributionPlanBundleRouteRef = this.props.modulesManager.getRef('contributionPlan.route.contributionPlanBundle');
+        this.props.history.replace(`/${contributionPlanBundleRouteRef}/${decodeId(this.props.contributionPlanBundle.id)}`);
+      }
     }
     if (prevProps.submittingMutation && !this.props.submittingMutation) {
       this.props.journalize(this.props.mutation);

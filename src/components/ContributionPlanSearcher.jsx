@@ -1,5 +1,4 @@
 import React, { Component, Fragment } from "react";
-import { injectIntl } from "react-intl";
 import {
     withModulesManager,
     formatMessage,
@@ -11,6 +10,7 @@ import {
     journalize,
     Contributions,
     GetIconComponent,
+    injectIntl,
 } from "@openimis/fe-core";
 import { fetchContributionPlans, deleteContributionPlan } from "../actions";
 import { bindActionCreators } from "redux";
@@ -41,9 +41,7 @@ class ContributionPlanSearcher extends Component {
         if (prevProps.submittingMutation && !this.props.submittingMutation) {
             this.props.journalize(this.props.mutation);
             this.setState(state => ({ deleted: state.deleted.concat(state.toDelete) }));
-        } else if (prevProps.confirmed !== this.props.confirmed && !!this.props.confirmed && !!this.state.confirmedAction) {
-            this.state.confirmedAction();
-        }
+    }
     }
 
     fetch = params => this.props.fetchContributionPlans(this.props.modulesManager, params);
@@ -94,7 +92,7 @@ class ContributionPlanSearcher extends Component {
                 contributionPlan => !this.isDeletedFilterEnabled(contributionPlan) && withTooltip(
                     <Button
                         href={contributionPlanPageLink(contributionPlan)}
-                        onClick={e => e.stopPropagation() && onDoubleClick(contributionPlan)}
+                        onClick={e => e.stopPropagation()}
                         disabled={this.state.deleted.includes(contributionPlan.id)}
                         startIcon={<EditIcon />}
                     >
@@ -124,7 +122,8 @@ class ContributionPlanSearcher extends Component {
         const { intl, coreConfirm, deleteContributionPlan } = this.props;
         let confirm = () => coreConfirm(
             formatMessageWithValues(intl, "contributionPlan", "deleteContributionPlan.confirm.title", { label: contributionPlan.name }),
-            formatMessageWithValues(intl, "contributionPlan", "deleteContributionPlan.confirm.message", { label: contributionPlan.name })
+            formatMessageWithValues(intl, "contributionPlan", "deleteContributionPlan.confirm.message", { label: contributionPlan.name }),
+          { onConfirm: confirmedAction },
         );
         let confirmedAction = () => {
             deleteContributionPlan(
@@ -138,10 +137,7 @@ class ContributionPlanSearcher extends Component {
             );
             this.setState({ toDelete: contributionPlan.id });
         }
-        this.setState(
-            { confirmedAction },
-            confirm
-        )
+        confirm();
     }
 
     isDeletedFilterEnabled = contributionPlan => contributionPlan.isDeleted;
@@ -215,7 +211,6 @@ const mapStateToProps = state => ({
     contributionPlans: state.contributionPlan.contributionPlans,
     contributionPlansPageInfo: state.contributionPlan.contributionPlansPageInfo,
     contributionPlansTotalCount: state.contributionPlan.contributionPlansTotalCount,
-    confirmed: state.core.confirmed,
     submittingMutation: state.contributionPlan.submittingMutation,
     mutation: state.contributionPlan.mutation
 });

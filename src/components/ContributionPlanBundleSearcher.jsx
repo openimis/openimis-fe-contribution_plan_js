@@ -1,7 +1,17 @@
 import React, { Component, Fragment } from "react"
-import { injectIntl } from 'react-intl';
-import { withModulesManager, formatMessage, formatMessageWithValues, formatDateFromISO, Searcher, withTooltip,
-    coreConfirm, journalize } from "@openimis/fe-core";
+
+import {
+  withModulesManager,
+  formatMessage,
+  formatMessageWithValues,
+  formatDateFromISO,
+  Searcher,
+  withTooltip,
+  coreConfirm,
+  journalize,
+  injectIntl,
+  GetIconComponent,
+} from "@openimis/fe-core";
 import { fetchContributionPlanBundles, deleteContributionPlanBundle } from "../actions"
 import { bindActionCreators } from "redux";
 import { connect } from "react-redux";
@@ -10,7 +20,6 @@ import { RIGHT_CONTRIBUTION_PLAN_BUNDLE_UPDATE, RIGHT_CONTRIBUTION_PLAN_BUNDLE_D
     DEFAULT_PAGE_SIZE, ROWS_PER_PAGE_OPTIONS } from "../constants"
 import { IconButton } from "@mui/material";
 
-import { GetIconComponent } from "@openimis/fe-core";
 const NoteAddIcon = GetIconComponent("NoteAdd");
 const EditIcon = GetIconComponent("Edit");
 const DeleteIcon = GetIconComponent("Delete");
@@ -28,9 +37,7 @@ class ContributionPlanBundleSearcher extends Component {
         if (prevProps.submittingMutation && !this.props.submittingMutation) {
             this.props.journalize(this.props.mutation);
             this.setState(state => ({ deleted: state.deleted.concat(state.toDelete) }));
-        } else if (prevProps.confirmed !== this.props.confirmed && !!this.props.confirmed && !!this.state.confirmedAction) {
-            this.state.confirmedAction();
-        }
+    }
     }
 
     fetch = (params) => this.props.fetchContributionPlanBundles(params);
@@ -89,7 +96,7 @@ class ContributionPlanBundleSearcher extends Component {
                     <div>
                         <IconButton
                             href={contributionPlanBundlePageLink(contributionPlanBundle)}
-                            onClick={e => e.stopPropagation() && onDoubleClick(contributionPlanBundle)}
+                            onClick={e => e.stopPropagation()}
                             disabled={this.state.deleted.includes(contributionPlanBundle.id) || this.isReplaced(contributionPlanBundle)}>
                             <EditIcon />
                         </IconButton>
@@ -119,7 +126,8 @@ class ContributionPlanBundleSearcher extends Component {
         const { intl, coreConfirm, deleteContributionPlanBundle } = this.props;
         let confirm = () => coreConfirm(
             formatMessageWithValues(intl, "contributionPlan", "deleteContributionPlanBundle.confirm.title", { label: contributionPlanBundle.name }),
-            formatMessageWithValues(intl, "contributionPlan", "deleteContributionPlan.confirm.message", { label: contributionPlanBundle.name })
+            formatMessageWithValues(intl, "contributionPlan", "deleteContributionPlan.confirm.message", { label: contributionPlanBundle.name }),
+          { onConfirm: confirmedAction },
         );
         let confirmedAction = () => {
             deleteContributionPlanBundle(
@@ -133,10 +141,7 @@ class ContributionPlanBundleSearcher extends Component {
             );
             this.setState({ toDelete: contributionPlanBundle.id });
         }
-        this.setState(
-            { confirmedAction },
-            confirm
-        )
+        confirm();
     }
 
     isReplaced = contributionPlanBundle => !!contributionPlanBundle.replacementUuid;
@@ -213,7 +218,6 @@ const mapStateToProps = state => ({
     contributionPlanBundles: state.contributionPlan.contributionPlanBundles,
     contributionPlanBundlesPageInfo: state.contributionPlan.contributionPlanBundlesPageInfo,
     contributionPlanBundlesTotalCount: state.contributionPlan.contributionPlanBundlesTotalCount,
-    confirmed: state.core.confirmed,
     submittingMutation: state.contributionPlan.submittingMutation,
     mutation: state.contributionPlan.mutation
 });

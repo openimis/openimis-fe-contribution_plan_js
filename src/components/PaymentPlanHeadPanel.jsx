@@ -12,9 +12,9 @@ import {
     ValidatedTextInput,
     GRID_RESPONSIVE_STANDARD,
     GRID_RESPONSIVE_LARGE,
+    injectIntl,
 } from "@openimis/fe-core";
 import { connect } from "react-redux";
-import { injectIntl } from "react-intl";
 import { styled } from "@mui/material/styles";
 import {
     EMPTY_PERIODICITY_VALUE,
@@ -247,7 +247,7 @@ class PaymentPlanHeadPanel extends FormPanel {
                         <Grid size={GRID_RESPONSIVE_STANDARD} className="item">
                             <Contributions
                                 contributionKey={CONTRIBUTIONPLAN_CALCULATIONRULE_CONTRIBUTION_KEY}
-                                label="paymentPlan.calculation"
+                                label={formatMessage(intl, "contributionPlan", "paymentPlan.calculation")}
                                 value={!!calculationId ? calculationId : null}
                                 onChange={this.updateAttribute}
                                 context={paymentPlanType}
